@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Risk Management System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f1419 0%, #1a237e 50%, #0d47a1 100%);
+            color: #ffffff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Animated background particles */
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .particle:nth-child(1) { width: 4px; height: 4px; left: 10%; animation-delay: 0s; }
+        .particle:nth-child(2) { width: 6px; height: 6px; left: 20%; animation-delay: 1s; }
+        .particle:nth-child(3) { width: 3px; height: 3px; left: 30%; animation-delay: 2s; }
+        .particle:nth-child(4) { width: 5px; height: 5px; left: 40%; animation-delay: 0.5s; }
+        .particle:nth-child(5) { width: 4px; height: 4px; left: 50%; animation-delay: 1.5s; }
+        .particle:nth-child(6) { width: 7px; height: 7px; left: 60%; animation-delay: 3s; }
+        .particle:nth-child(7) { width: 3px; height: 3px; left: 70%; animation-delay: 2.5s; }
+        .particle:nth-child(8) { width: 5px; height: 5px; left: 80%; animation-delay: 4s; }
+        .particle:nth-child(9) { width: 6px; height: 6px; left: 90%; animation-delay: 0.8s; }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10%, 90% { opacity: 1; }
+            50% { transform: translateY(-10vh) rotate(180deg); }
+        }
+
+        /* Container and layout */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 30px 0;
+        }
+
+        .header-title {
+            font-size: 3.5rem;
+            font-weight: 700;
+            background: linear-gradient(45deg, #64b5f6, #1e88e5, #0d47a1);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 30px rgba(100, 181, 246, 0.3);
+            animation: titleGlow 3s ease-in-out infinite alternate;
+            margin-bottom: 10px;
+        }
+
+        .header-subtitle {
+            font-size: 1.2rem;
+            color: #b3c7f7;
+            font-weight: 300;
+            letter-spacing: 1px;
+            animation: fadeInUp 1s ease-out 0.5s both;
+        }
+
+        @keyframes titleGlow {
+            0% { text-shadow: 0 0 30px rgba(100, 181, 246, 0.3); }
+            100% { text-shadow: 0 0 50px rgba(100, 181, 246, 0.6); }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Main content layout */
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            margin-top: 40px;
+        }
+
+        /* Risk Assessment Form */
+        .form-container {
+            background: rgba(13, 71, 161, 0.2);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(100, 181, 246, 0.3);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow:
+                0 20px 40px rgba(0, 0, 0, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            animation: slideInLeft 1s ease-out;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .form-container:hover {
+            transform: translateY(-5px);
+            box-shadow:
+                0 30px 60px rgba(0, 0, 0, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        }
+
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .form-title {
+            font-size: 2rem;
+            margin-bottom: 30px;
+            text-align: center;
+            color: #64b5f6;
+            position: relative;
+        }
+
+        .form-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, #64b5f6, transparent);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.5; transform: translateX(-50%) scaleX(1); }
+            50% { opacity: 1; transform: translateX(-50%) scaleX(1.2); }
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+            animation: fadeInUp 1s ease-out both;
+        }
+
+        .form-group:nth-child(2) { animation-delay: 0.1s; }
+        .form-group:nth-child(3) { animation-delay: 0.2s; }
+        .form-group:nth-child(4) { animation-delay: 0.3s; }
+        .form-group:nth-child(5) { animation-delay: 0.4s; }
+        .form-group:nth-child(6) { animation-delay: 0.5s; }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #b3c7f7;
+            font-size: 0.95rem;
+            letter-spacing: 0.5px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 15px 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(100, 181, 246, 0.3);
+            border-radius: 12px;
+            color: #ffffff;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #64b5f6;
+            background: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 0 20px rgba(100, 181, 246, 0.3);
+            transform: translateY(-2px);
+        }
+
+        input::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(45deg, #1e88e5, #0d47a1);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .submit-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.5s;
+        }
+
+        .submit-btn:hover::before {
+            left: 100%;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px rgba(30, 136, 229, 0.4);
+            background: linear-gradient(45deg, #2196f3, #1565c0);
+        }
+
+        .submit-btn:active {
+            transform: translateY(-1px);
+        }
+
+        /* Results Container */
+        .results-container {
+            background: rgba(13, 71, 161, 0.2);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(100, 181, 246, 0.3);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow:
+                0 20px 40px rgba(0, 0, 0, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            animation: slideInRight 1s ease-out;
+            transition: transform 0.3s ease;
+        }
+
+        .results-container:hover {
+            transform: translateY(-5px);
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .results-title {
+            font-size: 2rem;
+            margin-bottom: 30px;
+            text-align: center;
+            color: #64b5f6;
+            position: relative;
+        }
+
+        .results-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, #64b5f6, transparent);
+        }
+
+        #result {
+            min-height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 1.1rem;
+            text-align: center;
+        }
+
+        .result-card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 30px;
+            margin: 20px 0;
+            border-left: 5px solid;
+            animation: resultSlideIn 0.8s ease-out;
+            transition: all 0.3s ease;
+        }
+
+        .result-card:hover {
+            transform: translateX(10px);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        @keyframes resultSlideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .risk-score {
+            font-size: 3rem;
+            font-weight: bold;
+            text-align: center;
+            margin: 20px 0;
+            animation: scoreCounter 2s ease-out;
+        }
+
+        @keyframes scoreCounter {
+            from { opacity: 0; transform: scale(0.5); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .risk-level {
+            font-size: 1.5rem;
+            font-weight: bold;
+            text-align: center;
+            padding: 15px;
+            border-radius: 25px;
+            margin: 20px 0;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            animation: levelGlow 1.5s ease-out;
+        }
+
+        @keyframes levelGlow {
+            0% { opacity: 0; transform: scale(0.8); }
+            50% { transform: scale(1.1); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
+        /* Risk Level Colors */
+        .low {
+            border-left-color: #4caf50;
+            background: rgba(76, 175, 80, 0.1);
+        }
+        .low .risk-level {
+            background: rgba(76, 175, 80, 0.2);
+            color: #4caf50;
+            box-shadow: 0 0 20px rgba(76, 175, 80, 0.3);
+        }
+
+        .medium {
+            border-left-color: #ff9800;
+            background: rgba(255, 152, 0, 0.1);
+        }
+        .medium .risk-level {
+            background: rgba(255, 152, 0, 0.2);
+            color: #ff9800;
+            box-shadow: 0 0 20px rgba(255, 152, 0, 0.3);
+        }
+
+        .high {
+            border-left-color: #f44336;
+            background: rgba(244, 67, 54, 0.1);
+        }
+        .high .risk-level {
+            background: rgba(244, 67, 54, 0.2);
+            color: #f44336;
+            box-shadow: 0 0 20px rgba(244, 67, 54, 0.3);
+        }
+
+        .critical {
+            border-left-color: #e91e63;
+            background: rgba(233, 30, 99, 0.1);
+        }
+        .critical .risk-level {
+            background: rgba(233, 30, 99, 0.2);
+            color: #e91e63;
+            box-shadow: 0 0 20px rgba(233, 30, 99, 0.3);
+            animation: criticalPulse 1s ease-in-out infinite alternate;
+        }
+
+        @keyframes criticalPulse {
+            from { box-shadow: 0 0 20px rgba(233, 30, 99, 0.3); }
+            to { box-shadow: 0 0 40px rgba(233, 30, 99, 0.6); }
+        }
+
+        .detail-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            animation: fadeIn 1s ease-out both;
+        }
+
+        .detail-item:last-child {
+            border-bottom: none;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .error-message {
+            background: rgba(244, 67, 54, 0.2);
+            border: 1px solid #f44336;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            color: #f44336;
+            text-align: center;
+            animation: errorShake 0.5s ease-out;
+        }
+
+        @keyframes errorShake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        /* Loading animation */
+        .loading {
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+            border: 3px solid rgba(100, 181, 246, 0.3);
+            border-radius: 50%;
+            border-top-color: #64b5f6;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .header-title {
+                font-size: 2.5rem;
+            }
+
+            .container {
+                padding: 10px;
+            }
+
+            .form-container, .results-container {
+                padding: 25px;
+            }
+        }
+
+        /* Scroll animations */
+        @media (prefers-reduced-motion: no-preference) {
+            .animate-on-scroll {
+                opacity: 0;
+                transform: translateY(30px);
+                transition: all 0.8s ease-out;
+            }
+
+            .animate-on-scroll.in-view {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body>
+<!-- Animated background -->
+<div class="bg-animation">
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+</div>
+
+<div class="container">
+    <header>
+        <h1 class="header-title">AI Risk Management</h1>
+        <p class="header-subtitle">Advanced Risk Assessment & Analysis Platform</p>
+    </header>
+
+    <div class="main-content">
+        <!-- Risk Assessment Form -->
+        <div class="form-container animate-on-scroll">
+            <h2 class="form-title">Risk Assessment</h2>
+
+            <form id="riskForm">
+                <div class="form-group">
+                    <label for="assetName">Asset Name</label>
+                    <input type="text" id="assetName" placeholder="Enter asset name..." required>
+                </div>
+
+                <div class="form-group">
+                    <label for="riskType">Risk Type</label>
+                    <select id="riskType" required>
+                        <option value="">Select risk type...</option>
+                        <option value="MARKET">Market Risk</option>
+                        <option value="CREDIT">Credit Risk</option>
+                        <option value="OPERATIONAL">Operational Risk</option>
+                        <option value="LIQUIDITY">Liquidity Risk</option>
+                        <option value="CYBER">Cyber Risk</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="value">Asset Value ($)</label>
+                    <input type="number" id="value" placeholder="Enter asset value..." min="0" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="volatility">Volatility (0.0 - 1.0)</label>
+                    <input type="number" id="volatility" placeholder="Enter volatility..." step="0.01" min="0" max="1" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="marketCondition">Market Condition (0.0 - 1.0)</label>
+                    <input type="number" id="marketCondition" placeholder="Enter market condition..." step="0.01" min="0" max="1" required>
+                </div>
+
+                <button type="submit" class="submit-btn">
+                    <span id="submitText">Assess Risk</span>
+                </button>
+            </form>
+        </div>
+
+        <!-- Results Display -->
+        <div class="results-container animate-on-scroll">
+            <h2 class="results-title">Assessment Results</h2>
+            <div id="result">
+                <p>Submit a risk assessment to view results</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Animate elements on scroll
+    const observerOptions = {
+        threshold: 0.1,
+        rootMargin: '0px 0px -50px 0px'
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('in-view');
+            }
+        });
+    }, observerOptions);
+
+    document.querySelectorAll('.animate-on-scroll').forEach(el => {
+        observer.observe(el);
+    });
+
+    // Form submission handler
+    document.getElementById('riskForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const submitBtn = document.getElementById('submitText');
+        const originalText = submitBtn.textContent;
+
+        // Show loading state
+        submitBtn.innerHTML = '<div class="loading"></div>';
+
+        const data = {
+            assetName: document.getElementById('assetName').value,
+            riskType: document.getElementById('riskType').value,
+            data: {
+                value: parseFloat(document.getElementById('value').value),
+                volatility: parseFloat(document.getElementById('volatility').value),
+                market_condition: parseFloat(document.getElementById('marketCondition').value)
+            }
+        };
+
+        try {
+            const response = await fetch('http://localhost:8080/api/risk/assess', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(data)
+            });
+
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+
+            const result = await response.json();
+
+            // Display results with animation
+            displayResult(result);
+
+        } catch (error) {
+            console.error('Error:', error);
+            document.getElementById('result').innerHTML = `
+                <div class="error-message">
+                    <h3>Connection Error</h3>
+                    <p>Unable to connect to the risk assessment service.</p>
+                    <p>Please ensure both Spring Boot and Python services are running.</p>
+                    <small>Error: ${error.message}</small>
+                </div>
+            `;
+        } finally {
+            // Restore button
+            setTimeout(() => {
+                submitBtn.textContent = originalText;
+            }, 1000);
+        }
+    });
+
+    function displayResult(result) {
+        const riskLevel = result.riskLevel.toLowerCase();
+        const riskPercentage = (result.riskScore * 100).toFixed(1);
+
+        document.getElementById('result').innerHTML = `
+            <div class="result-card ${riskLevel}">
+                <div class="detail-item">
+                    <strong>Asset:</strong>
+                    <span>${result.assetName}</span>
+                </div>
+
+                <div class="risk-score">
+                    ${riskPercentage}%
+                </div>
+
+                <div class="risk-level">
+                    ${result.riskLevel}
+                </div>
+
+                <div class="detail-item">
+                    <strong>Risk Type:</strong>
+                    <span>${result.riskType}</span>
+                </div>
+
+                <div class="detail-item">
+                    <strong>Assessment Date:</strong>
+                    <span>${new Date(result.createdAt).toLocaleString()}</span>
+                </div>
+
+                <div class="detail-item">
+                    <strong>Risk ID:</strong>
+                    <span>#${result.id}</span>
+                </div>
+            </div>
+        `;
+
+        // Add pulse animation for critical risks
+        if (riskLevel === 'critical') {
+            setTimeout(() => {
+                document.querySelector('.risk-level').style.animation = 'criticalPulse 1s ease-in-out infinite alternate';
+            }, 500);
+        }
+    }
+
+    // Add floating input effect
+    document.querySelectorAll('input, select').forEach(input => {
+        input.addEventListener('focus', function() {
+            this.parentElement.style.transform = 'scale(1.02)';
+        });
+
+        input.addEventListener('blur', function() {
+            this.parentElement.style.transform = 'scale(1)';
+        });
+    });
+
+    // Add typing effect to placeholder
+    const inputs = document.querySelectorAll('input[type="text"], input[type="number"]');
+    inputs.forEach(input => {
+        const originalPlaceholder = input.placeholder;
+
+        input.addEventListener('focus', function() {
+            this.placeholder = '';
+            typeText(this, originalPlaceholder);
+        });
+
+        input.addEventListener('blur', function() {
+            if (!this.value) {
+                this.placeholder = originalPlaceholder;
+            }
+        });
+    });
+
+    function typeText(element, text) {
+        let i = 0;
+        const timer = setInterval(() => {
+            if (i < text.length && document.activeElement === element) {
+                element.placeholder += text.charAt(i);
+                i++;
+            } else {
+                clearInterval(timer);
+            }
+        }, 100);
+    }
+
+    // Add smooth scrolling behavior
+    document.documentElement.style.scrollBehavior = 'smooth';
+
+    // Add particle animation variation
+    setInterval(() => {
+        document.querySelectorAll('.particle').forEach((particle, index) => {
+            particle.style.animationDelay = `${Math.random() * 5}s`;
+        });
+    }, 10000);
+</script>
+</body>
+</html>
